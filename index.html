@@ -288,6 +288,11 @@
   .gl-top b { display: block; font-size: 16px; }
   .gl-top .muted { font-size: 11px; }
   .gl-card { border: none; background: #79a694; color: #fff; border-radius: 12px; padding: 9px 14px; font-weight: 700; font-size: 13px; box-shadow: 0 6px 14px rgba(121,166,148,.35); }
+  .gl-nav { display: grid; grid-template-columns: auto 1fr; gap: 8px; margin: 12px 0 4px; }
+  .gl-nav button { border: 0; border-radius: 14px; padding: 14px 16px; font: inherit; font-weight: 700; transition: transform .1s, filter .1s; }
+  .gl-nav .prev { background: #fff; color: #79a694; box-shadow: 0 0 0 1.5px #dfe7e3 inset; }
+  .gl-nav .next { background: #f4b097; color: #fff; font-size: 16px; }
+  .gl-nav button:active { transform: scale(.96); filter: brightness(.92); }
   .gl-strip { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 4px 2px 8px; margin: 0 -2px; align-items: stretch; }
   .gl-strip::-webkit-scrollbar { display: none; }
   .gl-strip .hc { flex: none; width: 52px; padding: 6px 0 5px; }
@@ -1548,6 +1553,7 @@ function renderLive() {
   const sc = sum(done.map(x => x.score)), pt = sum(done.filter(x => x.putts != null).map(x => x.putts));
   const over = done.length && done.every(x => x.par) ? sc - sum(done.map(x => x.par)) : null;
   const halves = draft.half ? [0] : draft.startIn ? [9, 0] : [0, 9];
+  const ord = holeOrder(), pos = ord.indexOf(i), prevH = pos > 0 ? ord[pos - 1] : null, nextH = pos >= 0 && pos < ord.length - 1 ? ord[pos + 1] : null;
   const tee = [['奥', 'オーバー', TEE_IC.over], ['左', '左', TEE_IC.left], ['◯', h.par === 3 ? 'ワンオン' : 'FWキープ', h.par === 3 ? TEE_IC.on : TEE_IC.fw], ['右', '右', TEE_IC.right], ['手前', 'ショート', TEE_IC.short]];
   openSheet(`<div class="form gl">
     <div class="gl-top"><div><b>${esc(shortCourse(draft.course))}</b><span class="muted">${draft.date.replace(/-/g, '/')}</span></div></div>
@@ -1562,6 +1568,7 @@ function renderLive() {
       </div>
     </div>
     <div class="gl-pad">${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button type="button" class="${n === 0 ? 'zero' : ''}" style="grid-area:k${n}" onclick="keyPress(${n})">${n}</button>`).join('')}<button type="button" class="ten ${liveTen ? 'on' : ''}" style="grid-area:ten" onclick="keyPress('ten')">10<small>+</small></button></div>
+    <div class="gl-nav">${prevH != null ? `<button type="button" class="prev" onclick="liveField='score';goHole(${prevH})">‹ ${(prevH % 9) + 1}H</button>` : '<span></span>'}${nextH != null ? `<button type="button" class="next" onclick="liveField='score';goHole(${nextH})">次のホール　${esc(nineName(nextH < 9 ? 0 : 1))} ${(nextH % 9) + 1}H ›</button>` : `<button type="button" class="next" onclick="liveMode=false;renderEdit()">入力おわり・振り返りへ ›</button>`}</div>
     <div class="gl-sec">ティショット</div>
     <div class="gl-tee" style="grid-template-columns:repeat(${tee.length},1fr)">${tee.map(([v, l, ic]) => `<button type="button" class="${h.dir === v ? 'on' : ''}" onclick="setDir(${i},'${v}')"><span>${ic}</span>${l}</button>`).join('')}</div>
     ${h.dir || h.club ? `<div class="gl-sec" style="margin-top:12px">使用クラブ</div><div class="gl-clubs">${myBag().filter(c => c !== 'PT').map(c => `<button type="button" class="${h.club === c ? 'on' : ''}" onclick="setClub(${i},'${c}')">${c}</button>`).join('')}</div>` : ''}
